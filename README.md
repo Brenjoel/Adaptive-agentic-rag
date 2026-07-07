@@ -45,7 +45,63 @@ This project addresses these limitations using an adaptive LangGraph workflow wi
 
 ## Architecture
 <img width="327" height="623" alt="image" src="https://github.com/user-attachments/assets/b52ab292-cf9e-4b67-9d64-973dc6bc07ea" />
+## Architecture
 
+The system uses a stateful adaptive RAG workflow that dynamically routes queries, evaluates retrieval quality, performs corrective web search, and validates generated responses before returning a final answer.
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+flowchart TD
+
+    START([User Question])
+    ROUTER{Query Router}
+
+    RETRIEVE[Retrieve Documents<br/>Vector Store]
+    GRADE{Grade Documents}
+    WEB[Web Search]
+
+    GENERATE[Generate Answer]
+    GROUNDED{Grounded in<br/>Evidence?}
+    USEFUL{Answer Useful?}
+
+    END([Final Answer])
+
+    START --> ROUTER
+
+    ROUTER -->|Vector Store| RETRIEVE
+    ROUTER -->|Web Search| WEB
+
+    RETRIEVE --> GRADE
+
+    GRADE -->|Relevant| GENERATE
+    GRADE -->|Insufficient| WEB
+
+    WEB --> GENERATE
+
+    GENERATE --> GROUNDED
+
+    GROUNDED -->|Not Supported| GENERATE
+    GROUNDED -->|Supported| USEFUL
+
+    USEFUL -->|Useful| END
+    USEFUL -->|Not Useful| WEB
+```
+
+### Workflow Decisions
+
+The workflow handles three major failure scenarios:
+
+| Failure Scenario | Corrective Action |
+|---|---|
+| Retrieved documents are insufficient | Perform web search and generate using augmented context |
+| Generated answer is not supported by evidence | Regenerate the answer |
+| Answer is grounded but not useful | Perform web search and generate again |
+
+The workflow supports both **proactive routing** and **corrective fallback**. The query router initially selects either the internal vector knowledge base or web search. During execution, retrieval and generation quality checks can dynamically redirect the workflow when the available context or generated response is insufficient.
 
 The workflow is implemented as a stateful graph using LangGraph, where nodes perform individual operations and conditional edges determine the next action.
 
