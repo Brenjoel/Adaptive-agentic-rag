@@ -1,0 +1,1 @@
+uv add dotenv langchain langgraph langchain_tavily bs4 langchain-ollama langchain-chroma langchain-pinecone pydantic langchain-groq langchain_text_splitters langchain_community 
