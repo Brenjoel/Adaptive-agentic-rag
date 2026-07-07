@@ -44,40 +44,8 @@ This project addresses these limitations using an adaptive LangGraph workflow wi
 ---
 
 ## Architecture
+<img width="327" height="623" alt="image" src="https://github.com/user-attachments/assets/b52ab292-cf9e-4b67-9d64-973dc6bc07ea" />
 
-```text
-                         User Question
-                               │
-                               ▼
-                         Query Router
-                         /           \
-                        /             \
-               Vector Store         Web Search
-                    │                    │
-                    ▼                    │
-                 Retrieve                │
-                    │                    │
-                    ▼                    │
-              Grade Documents            │
-                 /       \               │
-                /         \              │
-          Relevant      Insufficient ────┘
-                │
-                ▼
-             Generate
-                │
-                ▼
-        Hallucination Grader
-           /             \
-      Grounded         Unsupported
-          │                 │
-          ▼                 └──► Regenerate
-     Answer Grader
-       /        \
-    Useful     Not Useful
-      │             │
-     END        Web Search
-```
 
 The workflow is implemented as a stateful graph using LangGraph, where nodes perform individual operations and conditional edges determine the next action.
 
